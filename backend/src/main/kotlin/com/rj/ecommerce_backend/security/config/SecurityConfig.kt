@@ -4,6 +4,7 @@ import com.rj.ecommerce_backend.security.filter.AuthTokenFilter
 import com.rj.ecommerce_backend.security.service.LogoutService
 import com.rj.ecommerce_backend.security.service.UserDetailsServiceImpl
 import jakarta.servlet.http.HttpServletResponse
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
@@ -24,9 +25,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 @Configuration
 @EnableWebSecurity
 class SecurityConfig(
-    private val userDetailsService: UserDetailsServiceImpl,
     private val authTokenFilter: AuthTokenFilter,
-    private val logoutService: LogoutService
+    private val logoutService: LogoutService,
+    private val corsProperties: CorsProperties
 ) {
 
     @Bean
@@ -37,13 +38,6 @@ class SecurityConfig(
     @Bean
     fun passwordEncoder(): PasswordEncoder {
         return BCryptPasswordEncoder()
-    }
-
-    @Bean
-    fun authenticationProvider(): DaoAuthenticationProvider {
-        return DaoAuthenticationProvider(userDetailsService).apply {
-            setPasswordEncoder(passwordEncoder())
-        }
     }
 
     @Bean
@@ -79,8 +73,6 @@ class SecurityConfig(
                     .requestMatchers("/api/v1/public/**").permitAll()
                     .anyRequest().authenticated()
             }
-            // Set authentication provider
-            .authenticationProvider(authenticationProvider())
             // Add JWT token filter
             .addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter::class.java)
             // Configure logout
@@ -98,7 +90,7 @@ class SecurityConfig(
     @Bean
     fun corsConfigurationSource(): CorsConfigurationSource {
         val configuration = CorsConfiguration().apply {
-            allowedOrigins = listOf("http://localhost:3000")
+            allowedOrigins = corsProperties.allowedOrigins
             allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
             allowedHeaders = listOf("Authorization", "Content-Type", "X-Requested-With")
             exposedHeaders = listOf("Authorization")
