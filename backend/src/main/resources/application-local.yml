@@ -17,6 +17,11 @@ spring:
       ddl-auto: none # Safer for local dev against a persistent DB
 
 app:
+  app:
+    cors:
+      allowed-origins:
+        - http://localhost:3000
+        - http://localhost:5173
   storage:
     location: ./storage-local # Use a relative path for easy local runs
     base-url: /api/v1/public/products/images

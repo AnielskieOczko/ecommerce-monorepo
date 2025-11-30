@@ -14,6 +14,8 @@ spring:
     show-sql: false
     hibernate:
       ddl-auto: none # CRITICAL: Never use 'update' or 'create' in production
+  jwt:
+    expirationMs: 900000   # 15 minutes for production (more secure)
 
 logging:
   level:
@@ -22,6 +24,11 @@ logging:
     com.rj.ecommerce_backend: INFO # Be explicit about your own app's log level
 
 app:
+  app:
+    cors:
+      allowed-origins:
+        - https://app.production.com
+        - https://cdn.production.com
   notification:
     channels:
       email:
