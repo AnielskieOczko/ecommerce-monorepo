@@ -51,7 +51,7 @@ class JwtBlackListServiceImpl(
             blackListedTokenRepository.save(blackListedToken)
             logger.info { "Token blacklisted successfully for user: $username" }
 
-        } catch (e: Error) {
+        } catch (e: Exception) {
             logger.error(e) { "Error blacklisting token for user: $username" }
             throw TokenBlacklistException("Failed to blacklist token for user $username.", e)
         }
