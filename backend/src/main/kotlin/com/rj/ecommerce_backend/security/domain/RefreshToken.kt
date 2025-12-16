@@ -39,7 +39,7 @@ class RefreshToken(
     var updatedAt: LocalDateTime? = null
 
     @CreatedBy
-    @Column(updatable = false)
+    @Column(name = "created_by_ip", updatable = false)
     var createdBy: String? = null
 
     @LastModifiedBy
