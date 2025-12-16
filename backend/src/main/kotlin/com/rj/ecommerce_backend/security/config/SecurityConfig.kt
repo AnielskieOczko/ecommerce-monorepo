@@ -2,13 +2,11 @@ package com.rj.ecommerce_backend.security.config
 
 import com.rj.ecommerce_backend.security.filter.AuthTokenFilter
 import com.rj.ecommerce_backend.security.service.LogoutService
-import com.rj.ecommerce_backend.security.service.UserDetailsServiceImpl
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
 import org.springframework.security.authentication.AuthenticationManager
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
@@ -17,6 +15,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
+import org.springframework.security.web.header.writers.ContentSecurityPolicyHeaderWriter
+import org.springframework.security.web.header.writers.PermissionsPolicyHeaderWriter
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.CorsConfigurationSource
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
@@ -24,9 +25,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 @Configuration
 @EnableWebSecurity
 class SecurityConfig(
-    private val userDetailsService: UserDetailsServiceImpl,
     private val authTokenFilter: AuthTokenFilter,
-    private val logoutService: LogoutService
+    private val logoutService: LogoutService,
+    private val corsProperties: CorsProperties
 ) {
 
     @Bean
@@ -40,17 +41,35 @@ class SecurityConfig(
     }
 
     @Bean
-    fun authenticationProvider(): DaoAuthenticationProvider {
-        return DaoAuthenticationProvider(userDetailsService).apply {
-            setPasswordEncoder(passwordEncoder())
-        }
-    }
-
-    @Bean
     fun filterChain(http: HttpSecurity): SecurityFilterChain {
         return http
             // Configure CORS
             .cors { cors -> cors.configurationSource(corsConfigurationSource()) }
+            .headers { headers ->
+                headers
+                    .frameOptions { it.deny() }
+
+                    .contentTypeOptions { }
+
+                    .httpStrictTransportSecurity { hsts ->
+                        hsts.maxAgeInSeconds(31536000)
+                        hsts.includeSubDomains(true)
+                        hsts.preload(true)
+                    }
+
+                    .referrerPolicy { referrer ->
+                        referrer.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)
+                    }
+
+                    .addHeaderWriter(ContentSecurityPolicyHeaderWriter(cspPolicy()))
+
+                    .addHeaderWriter(
+                        PermissionsPolicyHeaderWriter(
+                            "camera=(), microphone=(), geolocation=(), payment=(), " +
+                                    "fullscreen=(self), sync-xhr=()"
+                        )
+                    )
+            }
             // Disable CSRF
             .csrf { csrf -> csrf.disable() }
             // Configure exception handling
@@ -71,7 +90,8 @@ class SecurityConfig(
                 auth
                     .requestMatchers("/actuator/prometheus").permitAll()
                     .requestMatchers("/actuator/**").hasRole("ADMIN")
-                    .requestMatchers("/api/v1/auth/**").permitAll()
+                    .requestMatchers("/api/v1/auth/register").permitAll()
+                    .requestMatchers("/api/v1/auth/login").permitAll()
                     .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/api-docs", "/api-docs/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/users/**").authenticated()
                     .requestMatchers(HttpMethod.PUT, "/api/v1/users/**").authenticated()
@@ -79,8 +99,6 @@ class SecurityConfig(
                     .requestMatchers("/api/v1/public/**").permitAll()
                     .anyRequest().authenticated()
             }
-            // Set authentication provider
-            .authenticationProvider(authenticationProvider())
             // Add JWT token filter
             .addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter::class.java)
             // Configure logout
@@ -98,7 +116,7 @@ class SecurityConfig(
     @Bean
     fun corsConfigurationSource(): CorsConfigurationSource {
         val configuration = CorsConfiguration().apply {
-            allowedOrigins = listOf("http://localhost:3000")
+            allowedOrigins = corsProperties.allowedOrigins
             allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
             allowedHeaders = listOf("Authorization", "Content-Type", "X-Requested-With")
             exposedHeaders = listOf("Authorization")
@@ -108,5 +126,23 @@ class SecurityConfig(
         return UrlBasedCorsConfigurationSource().apply {
             registerCorsConfiguration("/api/v1/**", configuration)
         }
+    }
+
+    // Helper function to keep the main chain clean
+    private fun cspPolicy(): String {
+        return """
+            default-src 'self';
+            script-src 'self';
+            style-src 'self' 'unsafe-inline';
+            img-src 'self' data: https: blob:;
+            font-src 'self';
+            connect-src 'self' https://api.stripe.com;
+            frame-src https://js.stripe.com https://hooks.stripe.com;
+            object-src 'none';
+            base-uri 'self';
+            form-action 'self';
+            frame-ancestors 'none';
+            upgrade-insecure-requests;
+        """.trimIndent().replace("\n", " ")
     }
 }

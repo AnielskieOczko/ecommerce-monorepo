@@ -22,6 +22,10 @@ logging:
     org.hibernate.SQL: DEBUG
 
 app:
+  cors:
+    allowed-origins:
+      - http://localhost:3000
+      - http://localhost:5173
   storage:
     location: /app/product-images # The internal path inside the container
     base-url: /api/v1/public/products/images

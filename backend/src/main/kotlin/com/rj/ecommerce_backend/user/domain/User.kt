@@ -41,7 +41,7 @@ class User(
     var address: Address? = null,
 
     @Embedded
-    @AttributeOverride(name = "value", column = Column(name = "phone_number"))
+    @AttributeOverride(name = "value", column = Column(name = "phone_number_value"))
     var phoneNumber: PhoneNumber? = null,
 
     @Column(name = "date_of_birth")

@@ -16,7 +16,20 @@ spring:
     hibernate:
       ddl-auto: none # Safer for local dev against a persistent DB
 
+resilience4j:
+  ratelimiter:
+    instances:
+      loginRateLimiter:
+        limit-for-period: 10  # More lenient in dev
+        limit-refresh-period: 60s
+        timeout-duration: 0s
+
 app:
+  app:
+    cors:
+      allowed-origins:
+        - http://localhost:3000
+        - http://localhost:5173
   storage:
     location: ./storage-local # Use a relative path for easy local runs
     base-url: /api/v1/public/products/images

@@ -28,7 +28,11 @@ class JacksonConfig {
     @Primary
     fun primaryObjectMapper(): ObjectMapper {
         return ObjectMapper().apply {
-            registerModule(JavaTimeModule())
+//            registerModule(JavaTimeModule())
+            // OPTION 1: The "Smart" way (Recommended)
+            // Automatically finds JavaTimeModule, KotlinModule, etc. from classpath
+            findAndRegisterModules()
+
             disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
             disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
         }

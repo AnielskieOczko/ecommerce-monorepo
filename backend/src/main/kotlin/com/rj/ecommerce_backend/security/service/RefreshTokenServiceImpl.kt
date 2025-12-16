@@ -45,10 +45,10 @@ class RefreshTokenServiceImpl(
         )
 
         if (refreshToken.expiryDate.isBefore(LocalDateTime.now())) {
-            TokenRefreshException("Refresh token was expired")
+            throw TokenRefreshException("Refresh token was expired")
         }
 
-        return refreshToken
+        return refreshTokenRepository.save(refreshToken)
     }
 
     override fun verifyRefreshToken(token: String): RefreshToken {
@@ -57,7 +57,7 @@ class RefreshTokenServiceImpl(
         }
 
         if (refreshToken.expiryDate.isBefore(LocalDateTime.now())) {
-            TokenRefreshException("Refresh token was expired")
+            throw TokenRefreshException("Refresh token was expired")
         }
 
         return refreshToken
