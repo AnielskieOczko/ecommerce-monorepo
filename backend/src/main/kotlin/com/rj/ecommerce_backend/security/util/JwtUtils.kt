@@ -49,6 +49,7 @@ class JwtUtils(
             .subject(userPrincipal.id.toString())
             .claim("username", userPrincipal.username)
             .claim("authorities", authorities)
+            .issuer("ecommerce-rj")
             .issuedAt(now)
             .expiration(expiryDate)
             .signWith(signingKey)
