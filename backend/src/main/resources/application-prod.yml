@@ -14,8 +14,13 @@ spring:
     show-sql: false
     hibernate:
       ddl-auto: none # CRITICAL: Never use 'update' or 'create' in production
-  jwt:
-    expirationMs: 900000   # 15 minutes for production (more secure)
+resilience4j:
+  ratelimiter:
+    instances:
+      loginRateLimiter:
+        limit-for-period: 50
+        limit-refresh-period: 60s
+        timeout-duration: 0s
 
 logging:
   level:
@@ -24,11 +29,10 @@ logging:
     com.rj.ecommerce_backend: INFO # Be explicit about your own app's log level
 
 app:
-  app:
-    cors:
-      allowed-origins:
-        - https://app.production.com
-        - https://cdn.production.com
+  cors:
+    allowed-origins:
+      - https://app.production.com
+      - https://cdn.production.com
   notification:
     channels:
       email:
@@ -52,3 +56,5 @@ app:
   storage:
     location: ${PROD_STORAGE_PATH}
     base-url: ${CDN_BASE_URL}
+  jwt:
+    expirationMs: 900000   # 15 minutes for production (more secure)

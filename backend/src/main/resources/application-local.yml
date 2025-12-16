@@ -16,6 +16,14 @@ spring:
     hibernate:
       ddl-auto: none # Safer for local dev against a persistent DB
 
+resilience4j:
+  ratelimiter:
+    instances:
+      loginRateLimiter:
+        limit-for-period: 10  # More lenient in dev
+        limit-refresh-period: 60s
+        timeout-duration: 0s
+
 app:
   app:
     cors:

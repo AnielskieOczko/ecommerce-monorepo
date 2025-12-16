@@ -1,5 +1,6 @@
 package com.rj.ecommerce_backend.security.controller
 
+import com.rj.ecommerce_backend.api.shared.core.ErrorDTO
 import com.rj.ecommerce_backend.api.shared.dto.security.request.LoginRequest
 import com.rj.ecommerce_backend.api.shared.dto.security.request.TokenRefreshRequest
 import com.rj.ecommerce_backend.api.shared.dto.security.response.AuthResponse
@@ -10,6 +11,8 @@ import com.rj.ecommerce_backend.security.service.AuthenticationService
 import com.rj.ecommerce_backend.security.service.JwtBlackListService
 import com.rj.ecommerce_backend.user.service.AdminService
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.github.resilience4j.ratelimiter.RequestNotPermitted
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -20,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import java.time.LocalDateTime
 
 private val logger = KotlinLogging.logger { }
 
@@ -45,6 +49,7 @@ class AuthController(
     }
 
     @PostMapping("/login")
+    @RateLimiter(name = "LoginRateLimiter", fallbackMethod = "loginFallback")
     fun authenticateUser(
         @Valid @RequestBody loginRequest: LoginRequest
     ): ResponseEntity<AuthResponse> {
@@ -76,5 +81,18 @@ class AuthController(
 
         logger.info { "Token refresh successful." }
         return ResponseEntity.ok(authResponse)
+    }
+
+    fun loginFallback(loginRequest: LoginRequest, ex: RequestNotPermitted): ResponseEntity<ErrorDTO> {
+        logger.warn { "Rate limit exceeded for login attempt: ${loginRequest.email}" }
+        val errorResponse = ErrorDTO(
+            HttpStatus.TOO_MANY_REQUESTS.value(),
+            "System is busy. Please try again in a minute.",
+            LocalDateTime.now()
+        )
+
+        return ResponseEntity
+            .status(HttpStatus.TOO_MANY_REQUESTS)
+            .body(errorResponse)
     }
 }

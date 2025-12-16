@@ -34,6 +34,16 @@ spring:
     prefix: classpath:/templates/
     suffix: .html
 
+resilience4j:
+  ratelimiter:
+    instances:
+      loginRateLimiter:
+        limit-for-period: 10
+        limit-refresh-period: 60s
+        timeout-duration: 0s
+        subscribe-for-events: true
+        event-consumer-buffer-size: 100
+
 management:
   endpoints:
     web:
