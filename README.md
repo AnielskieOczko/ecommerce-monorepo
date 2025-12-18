@@ -4,7 +4,7 @@ A comprehensive e-commerce platform built with a microservices architecture. Thi
 
 ## Project Structure
 
-- **/backend** - Spring Boot backend application implementing Domain-Driven Design (DDD)
+- **/ecommerce_backend** - Spring Boot ecommerce_backend application implementing Domain-Driven Design (DDD)
 - **/frontend** - React-based frontend application with Tailwind CSS
 - **/payment-service** - Microservice for payment processing with Stripe integration
 - **/email-service** - Microservice for email notifications using Thymeleaf templates
@@ -144,7 +144,7 @@ A comprehensive e-commerce platform built with a microservices architecture. Thi
 #### Backend
 
 ```bash
-cd backend
+cd ecommerce_backend
 ./mvnw spring-boot:run -Dspring.profiles.active=local
 ```
 
@@ -191,9 +191,9 @@ The application uses a microservices architecture with the following communicati
 ### Data Flow
 
 1. User interacts with the React frontend
-2. Frontend communicates with the backend via REST APIs
+2. Frontend communicates with the ecommerce_backend via REST APIs
 3. Backend processes business logic and persists data in MySQL
-4. For payment processing, backend communicates with the payment service
+4. For payment processing, ecommerce_backend communicates with the payment service
 5. After successful payment, events are published to RabbitMQ
 6. Email service consumes events and sends notifications
 7. AI agent service provides recommendations and insights
