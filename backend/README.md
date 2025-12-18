@@ -1,6 +1,6 @@
 # E-commerce Backend
 
-A robust e-commerce backend system built with Spring Boot, implementing Domain-Driven Design (DDD) principles and modern best practices.
+A robust e-commerce ecommerce_backend system built with Spring Boot, implementing Domain-Driven Design (DDD) principles and modern best practices.
 
 ## Related Repositories
 
@@ -114,7 +114,7 @@ This project is part of a complete e-commerce solution:
 
    ```bash
    git clone https://github.com/AnielskieOczko/ecommerce_backend.git
-   cd ecommerce-backend
+   cd ecommerce-ecommerce_backend
    ```
 
 2. **Configure environment**
@@ -175,7 +175,7 @@ src/
 - Remote debugging enabled on port 5005
 - Hot reload support
 - Volume mounting for live code changes
-- Separate networks for backend and frontend services
+- Separate networks for ecommerce_backend and frontend services
 
 ## Testing
 

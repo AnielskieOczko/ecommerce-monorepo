@@ -1,4 +1,4 @@
-# backend/Dockerfile
+# ecommerce_backend/Dockerfile
 
 # Build stage
 FROM eclipse-temurin:21-jdk-alpine AS build
@@ -15,7 +15,7 @@ COPY . .
 RUN mvn clean package -DskipTests
 
 # Verify build output
-RUN ls -l /app/backend/target
+RUN ls -l /app/ecommerce_backend/target
 
 # Runtime stage
 FROM eclipse-temurin:21-jre-alpine

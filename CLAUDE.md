@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is an e-commerce platform built as a **Spring Boot monolith** using Kotlin. The architecture has been migrated from a microservices setup (payment-service, notification-service) into a single backend application for better performance and reduced complexity.
+This is an e-commerce platform built as a **Spring Boot monolith** using Kotlin. The architecture has been migrated from a microservices setup (payment-service, notification-service) into a single ecommerce_backend application for better performance and reduced complexity.
 
 **Key Tech Stack:**
 - **Backend**: Kotlin + Spring Boot 3.4.5, Java 21
@@ -27,7 +27,7 @@ This is an e-commerce platform built as a **Spring Boot monolith** using Kotlin.
 
 ### Backend Domain Modules
 
-The backend (`backend/`) is organized into feature-based packages:
+The ecommerce_backend (`ecommerce_backend/`) is organized into feature-based packages:
 
 - **`user/`** - User management, authentication, role-based access control
 - **`security/`** - JWT handling, security context, authentication services
@@ -58,10 +58,10 @@ The backend (`backend/`) is organized into feature-based packages:
 # Build the entire project
 mvn clean install
 
-# Build only backend
-cd backend && mvn clean package
+# Build only ecommerce_backend
+cd ecommerce_backend && mvn clean package
 
-# Run backend with specific profile
+# Run ecommerce_backend with specific profile
 ./mvnw spring-boot:run -Dspring.profiles.active=local
 
 # Run with Docker Compose (recommended for full stack)
@@ -92,8 +92,8 @@ mvn test -Dspring.profiles.active=ci
 ```
 
 **Test Locations:**
-- `backend/src/test/java/` - Java tests (currently empty - will be recreated)
-- `backend/src/test/kotlin/` - Kotlin tests (currently empty - will be recreated)
+- `ecommerce_backend/src/test/java/` - Java tests (currently empty - will be recreated)
+- `ecommerce_backend/src/test/kotlin/` - Kotlin tests (currently empty - will be recreated)
 - Uses JUnit 5, Mockito, H2 in-memory database
 - All tests removed during migration - will be recreated from scratch
 
@@ -111,7 +111,7 @@ mvn flyway:clean flyway:migrate
 mvn flyway:info
 ```
 
-**Database Migrations**: `backend/src/main/resources/db/migration/`
+**Database Migrations**: `ecommerce_backend/src/main/resources/db/migration/`
 - Current version: V14__Sync_Entities_With_Schema.sql
 - Follow Flyway naming: V{version}__{description}.sql
 
@@ -126,11 +126,11 @@ The application uses Spring profiles for environment-specific settings:
 - **ci**: CI/CD environment with temporary test database
 
 **Config Files:**
-- `backend/src/main/resources/application.yml` - Base configuration
-- `backend/src/main/resources/application-local.yml` - Local overrides
-- `backend/src/main/resources/application-ci.yml` - CI overrides
-- `backend/src/main/resources/application-prod.yml` - Production overrides
-- `backend/src/main/resources/aplication-container.yml` - Container overrides (Docker Compose)
+- `ecommerce_backend/src/main/resources/application.yml` - Base configuration
+- `ecommerce_backend/src/main/resources/application-local.yml` - Local overrides
+- `ecommerce_backend/src/main/resources/application-ci.yml` - CI overrides
+- `ecommerce_backend/src/main/resources/application-prod.yml` - Production overrides
+- `ecommerce_backend/src/main/resources/aplication-container.yml` - Container overrides (Docker Compose)
 
 **Key Environment Variables:**
 ```bash
@@ -185,12 +185,12 @@ When running locally, ensure these services are running:
 ## Key Files & Locations
 
 ### Configuration
-- `backend/pom.xml` - Maven configuration, dependencies
-- `backend/src/main/resources/application.yml` - Base app config
-- `backend/src/main/kotlin/com/rj/ecommerce_backend/config/` - Config classes
+- `ecommerce_backend/pom.xml` - Maven configuration, dependencies
+- `ecommerce_backend/src/main/resources/application.yml` - Base app config
+- `ecommerce_backend/src/main/kotlin/com/rj/ecommerce_backend/config/` - Config classes
 
 ### Main Application
-- `backend/src/main/kotlin/com/rj/ecommerce_backend/EcommerceBackendApplication.kt` - Main entry point
+- `ecommerce_backend/src/main/kotlin/com/rj/ecommerce_backend/EcommerceBackendApplication.kt` - Main entry point
 
 ### Domain Examples
 - **Order Flow**: `order/controller/OrderController.kt` → `order/service/OrderServiceImpl.kt` → `order/usecases/CreateOrderUseCase.kt`
@@ -198,17 +198,17 @@ When running locally, ensure these services are running:
 - **User Auth**: `security/controller/AuthController.kt` → `security/service/AuthenticationServiceImpl.kt`
 
 ### Database
-- Migrations: `backend/src/main/resources/db/migration/`
-- Domain Entities: `backend/src/main/kotlin/com/rj/ecommerce_backend/*/domain/`
+- Migrations: `ecommerce_backend/src/main/resources/db/migration/`
+- Domain Entities: `ecommerce_backend/src/main/kotlin/com/rj/ecommerce_backend/*/domain/`
 
 ## Migration History
 
 This project recently underwent a complete architecture migration from microservices to a Spring Boot monolith (visible in git history):
 
 ### Phase 1: Core Migration
-1. **shared-api module** → Absorbed into backend (`api/shared/`)
-2. **notification-service** → Merged into backend (`notification/`)
-3. **payment-service** → Merged into backend with synchronous Stripe calls
+1. **shared-api module** → Absorbed into ecommerce_backend (`api/shared/`)
+2. **notification-service** → Merged into ecommerce_backend (`notification/`)
+3. **payment-service** → Merged into ecommerce_backend with synchronous Stripe calls
 4. **frontend React app** → Removed from monorepo
 
 ### Phase 2: Infrastructure Cleanup
@@ -224,10 +224,10 @@ This project recently underwent a complete architecture migration from microserv
 **Recent Commits (feature/monolith-migration branch):**
 - `refactor(monorepo): Remove obsolete microservices modules from monorepo`
 - `refactor(monorepo): Remove frontend React application module`
-- `refactor(backend): Remove RabbitMQ messaging infrastructure`
+- `refactor(ecommerce_backend): Remove RabbitMQ messaging infrastructure`
 - `feat(build): Update Maven dependencies for monolith architecture`
 - `feat(config): Add profile-specific configuration files`
-- `refactor(backend): Final code cleanup for monolith migration`
+- `refactor(ecommerce_backend): Final code cleanup for monolith migration`
 - `feat(ci-cd): Restructure CI/CD workflows for Spring Boot monolith`
 - `fix(ci-cd): Fix workflow syntax and add best practices`
 
@@ -244,7 +244,7 @@ This project recently underwent a complete architecture migration from microserv
 ### Notification System
 - **Old**: Separate notification-service
 - **Current**: Merged into `notification/` package
-- Email templates in `backend/src/main/resources/templates/`
+- Email templates in `ecommerce_backend/src/main/resources/templates/`
 - Uses Thymeleaf for templating
 - Providers: SMTP, SendGrid, Twilio
 
@@ -305,7 +305,7 @@ All test suites have been removed during the monolith migration and will be recr
 ## Extending the Application
 
 **Adding a New Domain:**
-1. Create package: `backend/src/main/kotlin/com/rj/ecommerce_backend/{domain}/`
+1. Create package: `ecommerce_backend/src/main/kotlin/com/rj/ecommerce_backend/{domain}/`
 2. Add subpackages: `domain/`, `controller/`, `service/`, `repository/`, `mapper/`
 3. Create entity in `domain/`
 4. Add JPA repository
@@ -315,7 +315,7 @@ All test suites have been removed during the monolith migration and will be recr
 8. Write tests
 
 **Adding a New Profile:**
-1. Create `application-{profile}.yml` in `backend/src/main/resources/`
+1. Create `application-{profile}.yml` in `ecommerce_backend/src/main/resources/`
 2. Add profile to `pom.xml` profiles section
 3. Override necessary properties
 
@@ -335,7 +335,7 @@ All test suites have been removed during the monolith migration and will be recr
 Located in `.github/workflows/`:
 
 - **qodana_code_quality.yml** - Static code analysis (runs on PR and push)
-- **backend-ci-cd.yml** - Complete CI/CD pipeline:
+- **ecommerce_backend-ci-cd.yml** - Complete CI/CD pipeline:
   - Quality gates with OWASP dependency check
   - Maven build with Java 21
   - MySQL integration tests
@@ -371,7 +371,7 @@ Configure on `main` branch:
 
 ## Known Considerations
 
-1. **Migration Complete**: All microservices have been successfully merged into the backend monolith
+1. **Migration Complete**: All microservices have been successfully merged into the ecommerce_backend monolith
 2. **No Frontend**: React frontend was removed - requires separate frontend implementation
 3. **No Async Messaging**: RabbitMQ removed - uses direct method calls and domain events
 4. **API Versioning**: Currently uses `/api/v1/` paths

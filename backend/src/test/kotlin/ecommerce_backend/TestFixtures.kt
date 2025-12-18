@@ -1,4 +1,4 @@
-package backend
+package ecommerce_backend
 
 import com.rj.ecommerce_backend.api.shared.core.Address
 import com.rj.ecommerce_backend.api.shared.core.Email
