@@ -115,6 +115,9 @@ class AuthenticationServiceImpl(
 
     private fun logoutCurrentUser(request: HttpServletRequest, response: HttpServletResponse) {
         val currentAuth = SecurityContextHolder.getContext().authentication
+
+        println("DEBUG: currentAuth: $currentAuth, auth: ${currentAuth?.isAuthenticated}, name: ${currentAuth?.name}")
+
         if (currentAuth != null && currentAuth.isAuthenticated && currentAuth.name != "anonymousUser") {
             logger.debug { "Logging out current authenticated user: ${currentAuth.name}" }
             logoutService.logout(request, response, currentAuth)
