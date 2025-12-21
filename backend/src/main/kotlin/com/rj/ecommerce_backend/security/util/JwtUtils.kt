@@ -92,10 +92,12 @@ class JwtUtils(
     }
 
     fun validateJwtToken(authToken: String?): Boolean {
+
         if (authToken.isNullOrBlank()) {
             logger.debug { "JWT validation failed: Token was null or blank." }
             return false
         }
+
         try {
             val claims = Jwts.parser()
                 .verifyWith(signingKey)
@@ -107,6 +109,12 @@ class JwtUtils(
             // 1. Check if the expiration claim actually exists
             if (claims.payload.expiration == null) {
                 logger.warn { "JWT validation failed: Missing expiration claim." }
+                return false
+            }
+
+            // 2. Check if the issued at claim actually exists
+            if (payload.issuedAt == null) {
+                logger.warn { "JWT validation failed: Missing issuedAt claim." }
                 return false
             }
 
@@ -133,10 +141,21 @@ class JwtUtils(
                 return false
             }
 
-            // 5. Check user id
-            val userId = payload.subject.toLongOrNull()
+            // 5. Check subject claim
+            val subject = payload.subject
+            if (subject == null) {
+                logger.warn { "JWT validation failed: Missing subject claim." }
+                return false
+            }
+
+            // 6. Check if subject contains user id
+            val userId = subject.toLongOrNull()
             if (userId == null) {
-                logger.warn { "JWT validation failed: Missing or empty user ID." }
+                if (subject.isBlank()) {
+                    logger.warn { "JWT validation failed: Subject claim is empty or blank." }
+                } else {
+                    logger.warn { "JWT validation failed: Subject '$subject' is not a valid numeric ID." }
+                }
                 return false
             }
 
