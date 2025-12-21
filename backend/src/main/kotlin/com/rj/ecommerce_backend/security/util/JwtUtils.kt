@@ -12,6 +12,7 @@ import io.jsonwebtoken.security.Keys
 import io.jsonwebtoken.security.SecurityException
 import jakarta.servlet.http.HttpServletRequest
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.jsonwebtoken.Jwts.claims
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.GrantedAuthority
 import org.springframework.stereotype.Component
@@ -91,15 +92,75 @@ class JwtUtils(
     }
 
     fun validateJwtToken(authToken: String?): Boolean {
+
         if (authToken.isNullOrBlank()) {
             logger.debug { "JWT validation failed: Token was null or blank." }
             return false
         }
+
         try {
-            Jwts.parser()
+            val claims = Jwts.parser()
                 .verifyWith(signingKey)
                 .build()
                 .parseSignedClaims(authToken)
+
+            val payload = claims.payload
+
+            // 1. Check if the expiration claim actually exists
+            if (claims.payload.expiration == null) {
+                logger.warn { "JWT validation failed: Missing expiration claim." }
+                return false
+            }
+
+            // 2. Check if the issued at claim actually exists
+            if (payload.issuedAt == null) {
+                logger.warn { "JWT validation failed: Missing issuedAt claim." }
+                return false
+            }
+
+            // 2. You can also enforce the issuer here
+            if (claims.payload.issuer != "ecommerce-rj") {
+                logger.warn { "JWT validation failed: Invalid issuer." }
+                return false
+            }
+
+            // 3. Check username
+            // use safe cast (if username is a string it will cast it to string,
+            // if it is anything else it will return null instead of crashing app
+            val userName = payload["username"] as? String
+            if(userName.isNullOrBlank()) {
+                logger.warn { "JWT validation failed: Invalid username." }
+                return false
+            }
+
+            //4. Check authorities
+            // Safe casting plus star List<*> - it means: I expect it to be a List, but I am not sure what would be a type
+            val authorities = payload["authorities"] as? List<*>
+            if (authorities.isNullOrEmpty()) {
+                logger.warn { "JWT validation failed: Missing or empty authorities claim." }
+                return false
+            }
+
+            // 5. Check subject claim
+            val subject = payload.subject
+            if (subject == null) {
+                logger.warn { "JWT validation failed: Missing subject claim." }
+                return false
+            }
+
+            // 6. Check if subject contains user id
+            val userId = subject.toLongOrNull()
+            if (userId == null) {
+                if (subject.isBlank()) {
+                    logger.warn { "JWT validation failed: Subject claim is empty or blank." }
+                } else {
+                    logger.warn { "JWT validation failed: Subject '$subject' is not a valid numeric ID." }
+                }
+                return false
+            }
+
+
+
             return true
         } catch (e: SecurityException) {
             logger.warn { "Invalid JWT signature: ${e.message}" }
