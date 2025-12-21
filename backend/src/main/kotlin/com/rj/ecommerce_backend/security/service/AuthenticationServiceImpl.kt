@@ -55,11 +55,16 @@ class AuthenticationServiceImpl(
         val userId = user.id
             ?: throw IllegalStateException("User ID cannot be null when updating email for user: $userEmail")
 
+        // Clean old session
         logoutCurrentUser(request, response)
+
+        // 2. Perform new auth with fresh email
         val newAuth = authenticateWithNewEmail(userEmail, currentPassword)
 
         logger.info { "Email update and re-authentication successful for user ID: $userId" }
-        return generateNewTokensForUser(user)
+
+        // 3. Generate tokens from resulting Authentication object
+        return generateAndPersistTokens(newAuth)
     }
 
     private fun performAuthentication(loginRequest: LoginRequest): Authentication {
