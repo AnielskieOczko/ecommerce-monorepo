@@ -20,6 +20,7 @@ dist/
 coverage/
 
 # Environment files
+.agent
 .env
 .env.*
 application-local.properties
